@@ -1,4 +1,4 @@
-# SO-101 System Design
+# so101_bridge: System Design
 
 ## 1. Goal
 
@@ -107,7 +107,7 @@ reconnects; launch sends SIGINT first with a long kill timeout so the server can
 
 ## 8. Workspace scope
 
-`src/` holds only `so101_bridge` and `so101_description`. MoveIt, MTC, Pinocchio kinematics, the Cartesian-servo prototype and keyboard teleop live in `legacy/` (not built); the bridge has no dependency on Pinocchio. A future controller only needs to publish `JointState` to `/so101/command/{position,velocity}`.
+`ros2_ws/src/` holds only `so101_bridge` and `so101_description`. MoveIt, MTC, Pinocchio kinematics, the Cartesian-servo prototype and keyboard teleop live in `archive/` (not built); the bridge has no dependency on Pinocchio. A future controller only needs to publish `JointState` to `/so101/command/{position,velocity}`.
 
 ## 9. Known limits
 

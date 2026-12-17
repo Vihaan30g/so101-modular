@@ -1,7 +1,7 @@
 # so101_bridge
 
 One package that bridges ROS 2 and the SO-101 arm (LeRobot / Feetech STS3215).
-It replaces `so101_position_control` + `so101_velocity_control` (now in `legacy/`).
+It replaces `so101_position_control` + `so101_velocity_control` (now in [`archive/`](../../../archive/)).
 
 ```
  your node(s)                        so101_bridge (ROS 2, C++)                 so101_server (Python, LeRobot env)
@@ -131,7 +131,7 @@ Server flags: `--config FILE`, `--simulate`, `--sim-calibration FILE`, `--log-le
 ## Tests
 
 ```bash
-python3 -m pytest src/so101_bridge/tests -q      # no ROS, no LeRobot, no hardware needed
+python3 -m pytest src/so101_bridge/tests -q      # from ros2_ws/; no ROS, no LeRobot, no hardware needed
 ```
 28 tests: unit conversion, limit rules, current monitor, mode-switch ordering (goal pinned before torque on,
 zero velocity first), continuous soft-limit stop, over-current limiting/escalation/reset, bus failure, TCP

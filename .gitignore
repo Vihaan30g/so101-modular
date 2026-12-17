@@ -1,11 +1,32 @@
+# colcon (ros2_ws/build, ros2_ws/install, ros2_ws/log)
 build/
 install/
 log/
+
+# editors
 .vscode/
-src/.vscode/
-temp
+.idea/
+
+# local scratch
+temp/
+
 # python / test artefacts
 __pycache__/
 *.pyc
 .pytest_cache/
+*.egg-info/
+.venv/
 
+# models, datasets, recordings (keep them outside git; mount into containers)
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.bag
+*.mcap
+data/
+checkpoints/
+
+# secrets
+.env

@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Clean ROS 2 sub-shell for this workspace. Nothing global is modified: it runs
+# Clean ROS 2 sub-shell for the colcon workspace in <repo>/ros2_ws. Nothing global is modified: it runs
 # `env -i bash --norc`, so ~/.bashrc, conda and /opt/openrobots are NOT inherited.
 #
-#   tools/ros_shell.sh                 interactive clean shell (ROS + this workspace's install/)
+#   tools/ros_shell.sh                 interactive clean shell (ROS + ros2_ws/install), cwd = ros2_ws/
 #   tools/ros_shell.sh -- <command>    run one command in that environment, e.g.
 #   tools/ros_shell.sh -- colcon build --packages-select so101_bridge
 set -euo pipefail
-WS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WS="$REPO/ros2_ws"                         # colcon workspace (src/ build/ install/ log/)
 ROS_DISTRO_NAME="${ROS_DISTRO_NAME:-humble}"
 [[ "${1:-}" == "--" ]] && shift
 if [[ $# -gt 0 ]]; then CMD=("$@"); else CMD=(bash --norc -i); fi
