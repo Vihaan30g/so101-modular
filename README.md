@@ -9,7 +9,7 @@ bridge. The same stack will be the base for a camera-based master arm and for im
 ## Repository layout
 
 ```
-so101_ws/
+so101-modular/
 ├── ros2_ws/                # colcon workspace (ROS 2 Humble)
 │   └── src/
 │       ├── so101_bridge/       ROS 2 ⇄ LeRobot hardware bridge

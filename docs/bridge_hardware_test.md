@@ -16,7 +16,7 @@ and use only low speeds. Software limits do not replace an emergency stop.
 
 2. Support the arm and start the server alone with the real LeRobot environment:
    ```bash
-   cd ~/so101_ws/ros2_ws
+   cd ~/so101-modular/ros2_ws
    $HOME/miniforge3/envs/lerobot/bin/python src/so101_bridge/scripts/so101_server.py \
      --config src/so101_bridge/config/server.yaml
    ```
@@ -25,7 +25,7 @@ and use only low speeds. Software limits do not replace an emergency stop.
 
 3. In a second terminal, start the ROS node:
    ```bash
-   cd ~/so101_ws            # repo root
+   cd ~/so101-modular       # repo root
    tools/ros_shell.sh -- ros2 launch so101_bridge bridge.launch.py \
      server_python:=$HOME/miniforge3/envs/lerobot/bin/python
    ```
