@@ -1,0 +1,31 @@
+#!/bin/bash
+# One entry point for the whole pipeline. Everything runs in Docker.
+#   ./so101 build                 build both images and the ROS workspace (first time, or after changing C++ or launch files)
+#   ./so101 up [scene]            start the GPU server and the simulation (HEADLESS=1: no windows)
+#   ./so101 run [--all]           look, pick one object (or all), put it down      --until plan: do not move the robot
+#   ./so101 step grasps           repeat one stage of the latest run               --run <id>: of another run
+#   ./so101 home                  after a failure: open the hand and drive the arm home
+#   ./so101 trials 4              simulation: 4 random scenes, scored by the true object positions
+#   ./so101 view [run]            3D viewer for a run's grasps, http://localhost:8080
+#   ./so101 report [run]          open a run's report in the browser
+#   ./so101 logs [grasping|ros]   follow the logs            ./so101 shell [grasping|ros]   shell in a container
+#   ./so101 down                  stop everything
+set -e
+cd "$(dirname "$(readlink -f "$0")")"
+dc() { docker compose -f docker/compose.yaml "$@"; }
+mkdir -p outputs/runs ros2_ws/jazzy/{build,install,log}      # otherwise Docker creates them as root
+tty=$([ -t 1 ] && echo "" || echo "-T")
+cmd=${1:-help}; shift || true
+case $cmd in
+  build)  dc build "$@"
+          dc run --rm $tty ros bash -c 'colcon build --symlink-install --packages-select so101_description so101_moveit_config so101_interfaces so101_tasks so101_sim' ;;
+  up)     export SCENE=${1:-mixed}; [ -z "$HEADLESS" ] || export GUI=false RVIZ=false
+          dc up -d --force-recreate; echo "Starting. Ready when ./so101 logs shows '[server] models ready' and 'You can start planning now'." ;;
+  run|step|home|trials) dc exec $tty ros /entrypoint.sh python3 /workspace/pipeline/runner.py "$cmd" "$@" ;;
+  view)   run=$(readlink -f "outputs/runs/${1:-latest}"); dc exec $tty grasping python /workspace/grasping/viewer.py "/workspace/outputs/runs/$(basename "$run")" ;;
+  report) xdg-open "$(readlink -f "outputs/runs/${1:-latest}")/report.html" ;;
+  logs)   dc logs -f --tail 100 "$@" ;;
+  shell)  dc exec "${1:-ros}" /bin/bash -c '[ -f /entrypoint.sh ] && exec /entrypoint.sh bash || exec bash' ;;
+  down)   dc down ;;
+  *)      sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
+esac

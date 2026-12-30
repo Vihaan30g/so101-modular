@@ -1,0 +1,28 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 200
+    joint_state_broadcaster: {type: joint_state_broadcaster/JointStateBroadcaster}
+    arm_controller: {type: joint_trajectory_controller/JointTrajectoryController}
+    gripper_controller: {type: joint_trajectory_controller/JointTrajectoryController}
+
+arm_controller:
+  ros__parameters:
+    joints: [shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    allow_nonzero_velocity_at_trajectory_end: true     # planned end speeds are only zero up to rounding (0.0006 rad/s)
+    constraints:
+      goal_time: 2.0
+      stopped_velocity_tolerance: 0.05
+      shoulder_pan: {goal: 0.03}
+      shoulder_lift: {goal: 0.03}
+      elbow_flex: {goal: 0.03}
+      wrist_flex: {goal: 0.03}
+      wrist_roll: {goal: 0.03}
+
+gripper_controller:          # no goal tolerance: the jaws are expected to stop early, on the object
+  ros__parameters:
+    joints: [gripper]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    allow_nonzero_velocity_at_trajectory_end: true     # planned end speeds are only zero up to rounding (0.0006 rad/s)

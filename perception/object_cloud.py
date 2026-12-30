@@ -58,7 +58,9 @@ def build(rgb, depth, K, mask, shrink_px=3, crop=0.45, max_depth=3.0, table_trim
     near = np.linalg.norm(xyz - np.median(p, 0), axis=-1) < crop
     other = valid & near & ~fly & ~ndi.binary_dilation(mask, iterations=6)
     s, sc = xyz[other], rgb[other]
-    if len(s):
+    if len(s):                                  # one point per 3 mm is enough for obstacles, and 10x faster
+        thin = to_o3d(s); thin.colors = o3d.utility.Vector3dVector(sc / 255.0); thin = thin.voxel_down_sample(0.003)
+        s, sc = np.asarray(thin.points), (np.asarray(thin.colors) * 255).round().astype(np.uint8)
         _, i = to_o3d(s).remove_radius_outlier(6, 0.012)
         s, sc = s[i], sc[i]
 

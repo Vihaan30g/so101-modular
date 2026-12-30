@@ -1,0 +1,8 @@
+# Objects on the table, for the simulation only (the pipeline never reads this file).
+# size: box [x, y, z]; cylinder [diameter, height]. xy: centre on the table, metres, base_link frame.
+mixed:
+  - {name: juice_box, shape: box,      size: [0.045, 0.034, 0.095], mass: 0.08, xy: [0.27, 0.06],  yaw: 0.35, colour: [0.10, 0.55, 0.25]}
+  - {name: can,       shape: cylinder, size: [0.042, 0.080],        mass: 0.07, xy: [0.25, -0.03], yaw: 0.0,  colour: [0.80, 0.12, 0.12]}
+  - {name: block,     shape: box,      size: [0.032, 0.032, 0.045], mass: 0.04, xy: [0.19, 0.12], yaw: 0.6,  colour: [0.15, 0.30, 0.80]}
+single:
+  - {name: juice_box, shape: box,      size: [0.045, 0.034, 0.095], mass: 0.08, xy: [0.26, 0.03],  yaw: 0.35, colour: [0.10, 0.55, 0.25]}

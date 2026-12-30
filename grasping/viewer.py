@@ -1,4 +1,4 @@
-"""Step through the grasps of one result folder:  python viewer.py /workspace/outputs/<run>   -> http://localhost:8080
+"""Step through the grasps of one run:  ./so101 view [run]   -> http://localhost:8080
 
 Colours: gripper red (low score) to green (high score); grey = rejected. Data is in the camera optical frame.
 The first browser that connects also makes the viewer save screenshots into the result folder.
@@ -16,7 +16,7 @@ from PIL import Image
 import so101_grasps as sg
 
 run = Path(sys.argv[1])
-c, g = np.load(run / "clouds.npz"), np.load(run / "grasps.npz")
+c, g = np.load(run / "4_cloud/clouds.npz"), np.load(run / "5_grasps/grasps.npz")
 T, score, status, width = g["T_cam_grasp"], g["score"], g["status"], g["width"]
 ok = np.flatnonzero(status == sg.OK)
 bad = np.flatnonzero(status != sg.OK)
@@ -135,7 +135,7 @@ def _(client):
         try:
             for name, pos in views.items():
                 im = client.get_render(720, 960, wxyz=look(pos), position=pos, fov=0.9)
-                Image.fromarray(im[..., :3]).save(run / f"view_{name}.png")
+                Image.fromarray(im[..., :3]).save(run / f"5_grasps/view_{name}.png")
             print("[viewer] screenshots saved in", run, flush=True)
         except Exception as e:
             saved.clear(); print("[viewer] screenshots failed:", e, flush=True)

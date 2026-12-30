@@ -3,6 +3,7 @@
 name: so101
 
 services:
+  # GPU server: SAM 2.1 + GraspGen-X in one process, models loaded once. No ROS.
   grasping:
     image: so101/grasping:0.2
     build:
@@ -10,9 +11,15 @@ services:
       dockerfile: docker/grasping/Dockerfile
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     gpus: all
+    command: ["/opt/venv-sam/bin/python", "/workspace/pipeline/server.py"]
+    init: true
     stdin_open: true
     tty: true
     shm_size: 1gb
+    environment:
+      PYTHONPATH: /opt/GraspGenX                   # so that the SAM environment also finds the graspgenx package
+      OPENBLAS_NUM_THREADS: "4"                    # more threads make the many small matrix products slower
+      OMP_NUM_THREADS: "4"
     ports:
       - "127.0.0.1:${VISER_PORT:-8080}:8080"   # reachable from this machine only
     volumes:
@@ -22,5 +29,37 @@ services:
       - ../ros2_ws/src/so101_description:/workspace/so101_description:ro
       - ../grasping:/workspace/grasping
       - ../perception:/workspace/perception
+      - ../pipeline:/workspace/pipeline
       - ../data:/workspace/data
+      - ../outputs:/workspace/outputs
+
+  # ROS 2 Jazzy: Gazebo, controllers, MoveIt, MTC, RViz and the pipeline runner. No PyTorch.
+  # All ROS nodes live in this one container, so ROS traffic never mixes with the host's Humble.
+  ros:
+    image: so101/ros:0.1
+    build:
+      context: ..
+      dockerfile: docker/ros/Dockerfile
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    gpus: all                                      # only for drawing: Gazebo camera, Gazebo window, RViz
+    init: true
+    stdin_open: true
+    tty: true
+    shm_size: 1gb
+    working_dir: /ws
+    command: ["ros2", "launch", "so101_sim", "sim.launch.py", "scene:=${SCENE:-mixed}", "speed:=${SPEED:-1.0}", "contacts:=${CONTACTS:-ode}", "gui:=${GUI:-true}", "rviz:=${RVIZ:-true}"]
+    environment:
+      DISPLAY: ${DISPLAY:-:0}
+      NVIDIA_DRIVER_CAPABILITIES: all              # adds OpenGL/EGL to the default CUDA-only set
+      QT_X11_NO_MITSHM: "1"
+      GRASP_SERVER: http://grasping:8000
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw           # windows on the host's screen, without privileged mode
+      - ../ros2_ws/src:/ws/src
+      - ../ros2_ws/jazzy/build:/ws/build           # separate from any Humble build made on the host
+      - ../ros2_ws/jazzy/install:/ws/install
+      - ../ros2_ws/jazzy/log:/ws/log
+      - ../pipeline:/workspace/pipeline
+      - ../data:/workspace/data:ro
       - ../outputs:/workspace/outputs

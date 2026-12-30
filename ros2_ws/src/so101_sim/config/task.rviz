@@ -1,0 +1,31 @@
+Panels:
+  - {Class: rviz_common/Displays, Name: Displays}
+  - {Class: moveit_task_constructor/Motion Planning Tasks, Name: Motion Planning Tasks}
+Visualization Manager:
+  Class: ""
+  Displays:
+    - {Class: rviz_default_plugins/Grid, Name: Grid, Enabled: true, Cell Size: 0.1, Plane Cell Count: 10, Color: 160; 160; 164, Alpha: 0.4}
+    - Class: moveit_rviz_plugin/PlanningScene
+      Name: Planning scene
+      Enabled: true
+      Move Group Namespace: ""
+      Planning Scene Topic: /monitored_planning_scene
+      Robot Description: robot_description
+      Scene Geometry: {Scene Alpha: 0.7, Show Scene Geometry: true, Scene Color: 50; 200; 50}
+      Scene Robot: {Robot Alpha: 1, Show Robot Visual: true, Show Robot Collision: false}
+    - Class: moveit_task_constructor/Motion Planning Tasks
+      Name: Motion Planning Tasks
+      Enabled: true
+      Robot Description: robot_description
+      Task Solution Topic: /solution
+      Loop Animation: false
+      State Display Time: 0.05 s
+      Tasks: {}
+    - {Class: rviz_default_plugins/TF, Name: Frames, Enabled: false, Marker Scale: 0.2}
+  Global Options: {Background Color: 48; 48; 48, Fixed Frame: base_link, Frame Rate: 30}
+  Tools:
+    - {Class: rviz_default_plugins/Interact}
+    - {Class: rviz_default_plugins/MoveCamera}
+  Views:
+    Current: {Class: rviz_default_plugins/Orbit, Name: Current View, Distance: 0.9, Yaw: 0.7, Pitch: 0.45, Focal Point: {X: 0.2, Y: 0, Z: 0.1}}
+Window Geometry: {Width: 1400, Height: 900, Displays: {collapsed: false}}

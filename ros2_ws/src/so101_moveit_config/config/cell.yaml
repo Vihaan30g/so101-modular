@@ -1,0 +1,16 @@
+# The work cell, in base_link coordinates (metres, x forward, z up). The one place to edit when the setup changes;
+# Gazebo, MoveIt and TF all read it. For the real setup, the calibration result goes into `camera.xyz` and `camera.rpy`.
+table:
+  size: [0.80, 1.00, 0.03]
+  centre: [0.30, 0.0]
+  top_z: -0.0025          # underside of the robot's base
+camera:                   # stand-in for the ZED 2i. pose of the body: x looks forward, z up
+  xyz: [0.72, 0.16, 0.50]
+  rpy: [0.0, 0.79, -2.80]
+  size: [0.033, 0.175, 0.030]
+  width: 1280
+  height: 720
+  hfov: 1.20              # radians. ASSUMED: replace with the real lens once it is known
+  rate: 5
+# Where the arm waits. Hand up and back, so that it does not hide the table from the camera.
+home: {shoulder_pan: 0.0, shoulder_lift: -1.70, elbow_flex: 0.90, wrist_flex: -0.60, wrist_roll: 0.0, gripper: 0.0}

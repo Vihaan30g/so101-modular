@@ -1,7 +1,29 @@
 # Progress
 
-**Status (2026-12-30): phase 2 approved; phase 3 work done, waiting for the user to approve the grasps.**
-**Next step: phase 4 (ZED 2i and calibration) if the camera is available, otherwise phase 5 in simulation.**
+**Status (2026-12-30): the autonomous pipeline runs end to end in Gazebo. Phase 5 is complete as a pipeline, not yet reliable.**
+Last measurement: 27 of 36 objects placed in 12 random scenes. Phase 4 (real camera) is postponed by the user; phase 6 (real arm) not started.
+
+Design: [ARCHITECTURE.md](ARCHITECTURE.md). Full history with failures: [PROJECT_LOG.md](PROJECT_LOG.md).
+
+## Next steps, most useful first
+1. **Gripping (8 of the 13 failed attempts).** Two patterns, to be confirmed by watching: `./so101 up`, then `./so101 trials 5`.
+   - *The motion stops during the grasp, the object moves a few mm* (5). Likely cause, untested: the hand approaches along the wrist's axis, but the
+     fixed jaw's face is tilted 10° to it, and the unseen back makes the object look 3 to 4 mm thinner than it is. The fixed jaw then lands on
+     the object. Try: approach along the jaw's face, or check the whole approach against a slightly larger object.
+   - *The object is lost while lifting* (3). Try: more squeeze (`kSqueeze` in `pick_place_server.cpp`), rubber-like friction, a second look after lifting.
+2. **Repeat the full measurement.** The slip test is now skipped when it rejects everything, which solved the one object that had no usable grasp (3 attempts).
+   Only that scene was repeated: `./so101 trials 12`.
+3. **Real camera (phase 4).** Read the ZED 2i's focal length, calibrate its pose, write it into `cell.yaml`.
+4. **Real arm (phase 6).** Bridge on Jazzy as a `ros2_control` driver. Review `allowed_start_tolerance` first.
+
+## Not tested
+- Depth noise: the simulated depth is perfect.
+- Objects other than two boxes and a can; touching, lying or transparent objects.
+- Building everything from nothing on another computer.
+- The MoveIt settings on real hardware. The real arm was never moved.
+
+---
+# Earlier phases (kept for reference)
 
 ## Findings
 **Machine.** Ubuntu 22.04.5, Ryzen 9 5950X, 31 GB RAM, 128 GB free disk, ROS 2 Humble, ZED SDK 5.3.1.
@@ -72,8 +94,7 @@ Corrections to phase 0: the released model does not use `type` or `symmetric` wh
 the mechanical maximum opening. The 72 mm cracker box is still beyond the suggested range.
 
 ## Phase 3 results
-One command (see `CLAUDE.md`): `perception/segment.py` -> `perception/object_cloud.py` -> `grasping/so101_grasps.py` ->
-`grasping/viewer.py`. Image is now `so101/grasping:0.2`; SAM has its own environment there, `/opt/venv-sam`.
+These parts are now stages 3 to 5 of `./so101 run`. Image is now `so101/grasping:0.2`; SAM has its own environment there, `/opt/venv-sam`.
 - **SAM 2.1, 16 objects:** box prompt mean IoU 0.82 tiny, 0.81 small, 0.83 large; single click only 0.53, 0.57, 0.62
   (it often picks the label). Tiny + box chosen: 522 MB, 77 ms. The reference masks are only approximate.
 - **Cloud cleaning:** shrink mask 3 px, drop depth jumps, trim 8 mm above the table, keep connected pieces. Plot:

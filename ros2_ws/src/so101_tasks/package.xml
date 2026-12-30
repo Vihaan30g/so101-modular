@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>so101_tasks</name>
+  <version>0.1.0</version>
+  <description>Pick and place with MoveIt Task Constructor.</description>
+  <maintainer email="you@example.com">your_name</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_action</depend>
+  <depend>so101_interfaces</depend>
+  <depend>std_srvs</depend>
+  <depend>moveit_task_constructor_core</depend>
+  <depend>moveit_core</depend>
+  <depend>moveit_ros_planning_interface</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

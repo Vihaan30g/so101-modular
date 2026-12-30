@@ -1,0 +1,14 @@
+# Settings of the autonomous pipeline. Lengths in metres, base_link frame (x forward, y left, z up).
+workspace: {x: [0.13, 0.42], y: [-0.31, 0.31], z: [0.006, 0.25]}   # objects are looked for here; keeps the arm itself out
+table_top_z: -0.0025
+place_grid: {x: [0.15, 0.27], y: [-0.27, -0.13], step: 0.02}        # possible spots for putting things down
+place_zone: {x: [0.13, 0.33], y: [-0.31, -0.12]}                   # objects already here are done
+hand_room: 0.030            # free space needed around an object when putting it down
+detect: {voxel: 0.004, cluster_gap: 0.012, min_points: 120, max_size: 0.25, box_margin_px: 6}
+grasps:
+  num: 400
+  max_turn_deg: 45            # how far a grasp may be turned to fit the 5-joint arm; the turned grasp is scored again
+  min_score: 0.3
+  approach: 0.045             # the straight approach must also be reachable, this far back
+  max_candidates: 40          # best usable grasps handed to MTC
+plan: {timeout: 30, obstacle_margin: 0.008}

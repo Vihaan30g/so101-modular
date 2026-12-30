@@ -2,22 +2,47 @@
 
 ### WORK IN PROGRESS
 
-An autonomous pick-and-place pipeline for the low-cost SO-101 arm: perception (detection and segmentation),
-learned grasp generation, motion planning with MoveIt 2 and custom IK, and a safe ROS 2 ⇄ LeRobot hardware
-bridge. The same stack will be the base for a camera-based master arm and for imitation and reinforcement learning.
+An autonomous pick-and-place pipeline for the low-cost SO-101 arm: perception (SAM 2.1), learned grasp generation (GraspGen-X),
+motion planning with MoveIt 2 and MoveIt Task Constructor, simulation in Gazebo, and a safe ROS 2 ⇄ LeRobot hardware bridge. The same
+stack will be the base for a camera-based master arm and for imitation and reinforcement learning.
+
+## Autonomous pipeline (simulation)
+
+```
+camera → detect → segment → cloud → grasps → plan → execute → verify
+```
+
+```bash
+cp docker/.env.example docker/.env     # once; set the two model paths
+./so101 build
+./so101 up                             # Gazebo and RViz open
+./so101 run --all                      # clears the table by itself
+./so101 report                         # what each stage saw and decided
+```
+
+- **How it works, and how to debug each stage: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**
+- Everything tried so far, including what failed: [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md)
+- Status and open problems: [docs/PROGRESS.md](docs/PROGRESS.md)
+
+Needs Linux, Docker with the NVIDIA Container Toolkit, and an NVIDIA GPU with 8 GB. It never talks to the real arm.
 
 ## Repository layout
 
 ```
 so101-modular/
-├── ros2_ws/                # colcon workspace (ROS 2 Humble)
-│   └── src/
-│       ├── so101_bridge/       ROS 2 ⇄ LeRobot hardware bridge
-│       └── so101_description/  URDF, meshes, RViz
-├── perception/             # detection / segmentation (SAM, DINO), plain Python    [planned]
-├── grasping/               # grasp generation (GraspGen, GraspNet), plain Python  [planned]
-├── docker/                 # container images for the components that need them   [planned]
-├── docs/                   # design notes and test plans
+├── so101                   # one command for the pipeline: build, up, run, step, view, report, ...
+├── pipeline/               # order of the stages, GPU server, report, settings
+├── perception/             # segmentation (SAM 2.1) and object clouds, plain Python
+├── grasping/               # GraspGen-X, reach of the 5-joint arm, grasp checks, viewer
+├── ros2_ws/src/            # ROS 2 packages
+│   ├── so101_description/      URDF and meshes
+│   ├── so101_moveit_config/    robot cell and MoveIt settings        (Jazzy, container)
+│   ├── so101_sim/              Gazebo simulation                     (Jazzy, container)
+│   ├── so101_interfaces/       PickPlace action                      (Jazzy, container)
+│   ├── so101_tasks/            pick and place with MTC               (Jazzy, container)
+│   └── so101_bridge/           ROS 2 ⇄ LeRobot hardware bridge       (Humble, host)
+├── docker/                 # one image per environment, compose file
+├── docs/                   # architecture, log, progress, bridge design
 ├── tools/                  # developer scripts (clean ROS shell, ...)
 └── archive/                # earlier packages, kept for reference, never built
 ```
@@ -25,7 +50,7 @@ so101-modular/
 - **ROS 2 code** lives only in `ros2_ws/`. Robot-side packages (MoveIt config, IK, task logic, thin ROS
   wrappers for perception and grasping) are added to `ros2_ws/src/`.
 - **Non-ROS code** (learned models with their own CUDA/PyTorch stacks) lives in top-level folders and
-  runs in its own container. It talks to ROS over topics/services or a small network API, never by
+  runs in its own container. It talks to ROS over a small network API, never by
   importing ROS packages directly. See [docker/](docker/).
 
 ## Status
@@ -34,12 +59,11 @@ so101-modular/
 |---|---|
 | [`so101_bridge`](ros2_ws/src/so101_bridge/README.md) | position + velocity control (switch by service), joint/current safety, localhost TCP. Simulated and unit-tested; real-arm test pending ([test plan](docs/bridge_hardware_test.md)). |
 | [`so101_description`](ros2_ws/src/so101_description/README.md) | done |
-| MoveIt 2, custom IK | to be rebuilt from [archive/](archive/) |
-| perception, grasping, docker | planned |
+| pipeline, MoveIt 2, MTC, perception, grasping | work in simulation; reliability still limited, see [docs/PROGRESS.md](docs/PROGRESS.md) |
 
 Bridge design and rationale: [docs/bridge_design.md](docs/bridge_design.md).
 
-## Clean environment
+## Clean environment (bridge, on the host)
 
 `tools/ros_shell.sh` opens a clean sub-shell (`env -i bash --norc`: no `.bashrc`, no conda, no
 `/opt/openrobots`) with ROS 2 and `ros2_ws/install` sourced, starting in `ros2_ws/`. Nothing global is

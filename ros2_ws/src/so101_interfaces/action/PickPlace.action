@@ -1,0 +1,20 @@
+# Pick one object with the best grasp that works, and put it down somewhere else.
+geometry_msgs/PoseArray grasps             # pose of gripper_link in header.frame_id, best first
+float64[] costs                            # one per grasp, lower is better
+moveit_msgs/CollisionObject target         # shape of the object to pick
+moveit_msgs/CollisionObject[] obstacles    # everything else on the table
+geometry_msgs/Point[] places               # where to put the object's centre (x, y); z is ignored. Tried in order
+float64 plan_timeout                       # seconds
+bool execute                               # false: only plan and show it in RViz
+---
+bool success
+string message
+int32 grasp_index                          # which grasp was used, -1 if none
+string[] stage_names                       # one entry per MTC stage, indented by depth
+uint32[] stage_solutions
+uint32[] stage_failures
+string[] stage_comments                    # most frequent failure reason
+float64 plan_seconds
+float64 execute_seconds
+---
+string state

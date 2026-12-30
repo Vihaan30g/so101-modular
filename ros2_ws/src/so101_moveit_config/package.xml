@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>so101_moveit_config</name>
+  <version>0.1.0</version>
+  <description>Robot cell description (arm, table, camera) and MoveIt 2 configuration.</description>
+  <maintainer email="you@example.com">your_name</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+  <exec_depend>so101_description</exec_depend>
+  <exec_depend>moveit</exec_depend>
+  <exec_depend>moveit_task_constructor_capabilities</exec_depend>
+  <exec_depend>trac_ik_kinematics_plugin</exec_depend>
+  <exec_depend>joint_trajectory_controller</exec_depend>
+  <exec_depend>joint_state_broadcaster</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

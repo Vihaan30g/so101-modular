@@ -1,5 +1,7 @@
 # Plan: classical grasping pipeline (written 2026-12-30, approved 2026-12-30)
 
+> The original plan. What was actually built is in [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Architecture
 ```
 RGB + depth + K -> [perception] SAM mask -> object cloud + scene cloud
