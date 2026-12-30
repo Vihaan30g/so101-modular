@@ -3,7 +3,7 @@
 Container images for the parts of the pipeline that need their own environment
 (e.g. GraspGen and other learned models with CUDA/PyTorch versions that clash with ROS or with each other).
 
-**Status: empty.** Images are added here as each component needs one.
+**Status:** `grasping` is built and also holds SAM 2.1 in its own Python environment; `ros2` is still to come. Commands: [CLAUDE.md](../CLAUDE.md).
 
 ## Planned layout
 
@@ -12,8 +12,7 @@ One folder per image, plus one compose file that starts them together:
 ```
 docker/
 ├── compose.yaml          # starts the containers together (docker compose up)
-├── ros2/Dockerfile       # ROS 2 Humble + MoveIt 2 + this repo's ros2_ws
-├── perception/Dockerfile # SAM / DINO models (GPU)
+├── ros2/Dockerfile       # ROS 2 Jazzy + MoveIt 2 + this repo's ros2_ws
 └── grasping/Dockerfile   # GraspGen / GraspNet (GPU)
 ```
 

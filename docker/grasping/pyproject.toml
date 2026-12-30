@@ -1,0 +1,179 @@
+[build-system]
+requires = ["setuptools>=45,<78", "wheel", "setuptools-scm"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "graspgenx"
+version = "1.0.0"
+description = "GraspGenX: Cross-Embodiment Diffusion-based 6-DOF Grasp Generation"
+authors = [
+    {name = "Adithya Murali", email = "admurali@nvidia.com"},
+]
+maintainers = [
+    {name = "Adithya Murali", email = "admurali@nvidia.com"},
+]
+license = {text = "NVIDIA Corporation"}
+readme = "README.md"
+requires-python = ">=3.11"
+keywords = ["robotics", "manipulation", "learning", "computer-vision", "grasping", "cross-embodiment"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Natural Language :: English",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    # Core PyTorch dependencies. Floor pin only — we verified the codebase
+    # runs on torch 2.9 (CUDA 13 / Blackwell) as well as 2.1.0, so we do not
+    # lock to one framework/CUDA wheel. Python 3.12 requires torch >=2.2.
+    "torch>=2.1,<3",
+    # Runtime dependencies for eager PyTorch inference. Training, rendering,
+    # tests, serving, and the optimized TensorRT/CUDA path are optional below.
+    "omegaconf",
+    "numpy==1.26.4",
+    "scipy",
+    "trimesh==4.5.3",
+    "diffusers>=0.38.0",
+    # Security floors for dependencies also pulled in by Diffusers and PyTorch.
+    "Pillow>=13.0.0",
+    "filelock>=4.2.1",
+    "addict",
+    "tqdm",
+    "pyyaml",
+    # NOTE: the end-to-end pick-and-place pipeline (end2end/) needs a heavier
+    # sim + motion-planning stack (cuRobo, Newton, MuJoCo, CoACD, USD, fcl).
+    # Those are NOT part of the base inference install — they live in the
+    # optional `end2end` extra below. Install them with:
+    #     uv sync --extra end2end        (or:  uv pip install -e ".[end2end]")
+    "open3d>=0.20.0",
+]
+
+[project.urls]
+"Homepage" = "https://graspgenx.github.io"
+"Repository" = "https://github.com/balakumar-s/GraspGenX"
+"Documentation" = "https://graspgenx.github.io"
+
+[project.scripts]
+graspgenx-install-fast-inference = "graspgenx.fast_inference.install:main"
+
+[project.optional-dependencies]
+# One-command native-runtime installation dependencies. Eager PyTorch inference
+# is part of the base package. The extra raises the framework floor to the first
+# CUDA 13 release and selects PyTorch's CUDA 13 wheel index for Blackwell.
+fast-inference = [
+    "torch>=2.9",
+    "cmake>=3.24",
+    "ninja>=1.11",
+    # x86 uses the 10.13 runtime from the released RTX 5090 benchmarks. Jetson
+    # uses JetPack's system TensorRT Python package so plan generation and the
+    # native C++ runtime always use the exact same TensorRT patch version.
+    "nvidia-cuda-runtime>=13",
+    "tensorrt-cu13-bindings==10.13.3.9; platform_machine != 'aarch64'",
+    "tensorrt-cu13-libs==10.13.3.9; platform_machine != 'aarch64'",
+    "ml-dtypes==0.5.4; python_version < '3.13'",
+    "onnx>=1.22.0; python_version < '3.13'",
+    "onnxscript==0.7.1; python_version < '3.13'",
+]
+# Dataset and training utilities. The released PTV3 inference path does not
+# require these packages.
+training = [
+    "hydra-core",
+    "torchvision>=0.16",
+    "h5py",
+    "webdataset",
+    "scikit-learn",
+    "imageio",
+    "yourdfpy==0.0.56",
+    "scene-synthesizer",  # large-scale evaluation scene construction
+    "matplotlib",
+    "tensorboard",
+]
+# Interactive demos and offline rendering are independent of model inference.
+visualization = [
+    "PyOpenGL==3.1.5",
+    "pyrender",
+    "viser",
+    "yourdfpy==0.0.56",
+]
+# USD mesh loading, export, and synthetic scene construction are separate
+# because their PyPI dependencies do not publish aarch64 wheels for Jetson.
+# Combine with visualization on supported platforms.
+usd = [
+    "scene-synthesizer",
+    "usd-core",
+]
+# End-to-end pick-and-place pipeline (end2end/): GraspGenX -> cuRobo motion
+# planning -> Newton/MuJoCo dynamic playback -> MP4 render / USD export.
+# Install with: uv sync --extra end2end
+end2end = [
+    "nvidia-curobo",          # motion planning
+    "newton[sim]",            # physics sim; pulls warp
+    "mujoco-warp==3.5.0.2",   # SolverMuJoCo backend (pinned: 3.8 broke geom_dataid)
+    "mujoco==3.5.0",          # matching enum API
+    "coacd>=1.0.7",           # convex decomposition for object/gripper collision
+    "usd-core",               # USD export (export_trajectory_usd.py)
+    "python-fcl",             # mesh-vs-scene collision checks (grasp filtering/viz)
+    "scene-synthesizer",      # scene construction (scene_builder.py, registry.py)
+    "yourdfpy==0.0.56",       # URDF parsing and visual FK
+    "PyOpenGL==3.1.5",        # pyrender EGL compatibility pin
+    "pyrender",               # MP4 rendering
+    "viser",                  # interactive trajectory visualization
+]
+dev = [
+    "black",
+    "isort",
+    "flake8",
+    "pytest",
+]
+serve = [
+    "pyzmq",
+    "msgpack",
+    "msgpack-numpy",
+]
+
+[tool.uv]
+# NumPy 1.26.4 supports the Python 3.11-3.12 development environments.
+environments = ["python_version < '3.13'"]
+# TensorRT's cu13 library wheels retain a dependency on NVIDIA's retired
+# placeholder package. PyTorch's nvidia-cuda-runtime package supplies libcudart.
+exclude-dependencies = [
+    "nvidia-cuda-runtime-cu13",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu130", extra = "fast-inference" },
+]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["graspgenx*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.yaml", "*.yml", "*.json", "*.txt", "*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: tests requiring a live GraspGenX server or GPU",
+    "end2end: slow end-to-end pick-and-place demos (GPU + cuRobo + Newton)",
+    "tensorrt: tests requiring CUDA and the native C++ TensorRT runtime",
+]
+
+[tool.black]
+line-length = 88
+target-version = ['py311']
+
+[tool.isort]
+profile = "black"
+line_length = 88

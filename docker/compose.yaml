@@ -1,0 +1,26 @@
+# Run from the repo root: docker compose -f docker/compose.yaml <command>
+# Machine-specific paths live in docker/.env (copy docker/.env.example).
+name: so101
+
+services:
+  grasping:
+    image: so101/grasping:0.2
+    build:
+      context: ..
+      dockerfile: docker/grasping/Dockerfile
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    gpus: all
+    stdin_open: true
+    tty: true
+    shm_size: 1gb
+    ports:
+      - "127.0.0.1:${VISER_PORT:-8080}:8080"   # reachable from this machine only
+    volumes:
+      - /etc/localtime:/etc/localtime:ro          # local time in output folder names
+      - ${GRASPGENX_WEIGHTS:?set it in docker/.env}:/models/graspgenx:ro
+      - ${GRIPPER_DESCRIPTIONS:?set it in docker/.env}:/models/gripper_descriptions:ro
+      - ../ros2_ws/src/so101_description:/workspace/so101_description:ro
+      - ../grasping:/workspace/grasping
+      - ../perception:/workspace/perception
+      - ../data:/workspace/data
+      - ../outputs:/workspace/outputs
